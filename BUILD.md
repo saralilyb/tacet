@@ -5,6 +5,15 @@
 - JDK 17 (Temurin recommended)
 - Android SDK with platform 35
 
+Set `ANDROID_HOME` to your SDK location. On macOS with Android Studio this is
+typically:
+
+```sh
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+```
+
+Add this to your shell profile (e.g. `~/.zshrc`) so it persists across sessions.
+
 ## Build
 
 ```sh

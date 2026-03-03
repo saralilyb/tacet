@@ -20,11 +20,11 @@ Keeps Bluetooth A2DP audio stream open by playing inaudible silence. Prevents th
 
 ### Via Obtainium
 
-Add this repository URL: `https://github.com/slb/tacet`
+Add this repository URL: `https://github.com/saralilyb/tacet`
 
 ### Manual
 
-Download the APK from [Releases](https://github.com/slb/tacet/releases) and verify:
+Download the APK from [Releases](https://github.com/saralilyb/tacet/releases) and verify:
 
 ```sh
 sha256sum -c tacet-v*.apk.sha256
