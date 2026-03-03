@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="108dp"
+	android:height="108dp"
+	android:viewportWidth="108"
+	android:viewportHeight="108">
+	<!-- Pause symbol: two vertical bars, centered in safe zone (24-84) -->
+	<path
+		android:fillColor="#FFFFFF"
+		android:pathData="M38,34 L46,34 L46,74 L38,74 Z" />
+	<path
+		android:fillColor="#FFFFFF"
+		android:pathData="M62,34 L70,34 L70,74 L62,74 Z" />
+</vector>
