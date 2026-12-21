@@ -5,4 +5,12 @@
 	<string name="notification_title">Tacet is running</string>
 	<string name="notification_text">Playing silent audio to keep A2DP stream open</string>
 	<string name="action_stop">Stop</string>
+	<string name="follow_headphones">Follow Bluetooth headphones</string>
+	<string name="headphone_detail">Start when they connect. Stop when the last pair disconnects.</string>
+	<string name="headphone_permission">Allow Nearby devices in app settings to use this option.</string>
+	<string name="widget_description">Turn Tacet on or off.</string>
+	<string name="widget_on">On</string>
+	<string name="widget_off">Off</string>
+	<string name="widget_start">Tacet is off. Tap to start.</string>
+	<string name="widget_stop">Tacet is on. Tap to stop.</string>
 </resources>
