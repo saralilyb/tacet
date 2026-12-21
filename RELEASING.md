@@ -68,6 +68,19 @@ Add these four secrets:
 The workflow will build the signed APK, generate a SHA-256 checksum, and create
 a GitHub Release with both files attached.
 
+## Retrying after a workflow fix
+
+If the build failed before publication, merge the workflow fix into `main`.
+Check that there is no release or draft for the tag, then run the updated
+workflow on `main` with the original tag.
+
+```sh
+gh workflow run release.yml --ref main -f tag=v0.2.0
+```
+
+The workflow checks that the tagged commit is in the history of `main` and
+builds that commit. The original tag stays in place.
+
 ## Verifying a release
 
 See [BUILD.md](BUILD.md#verify-a-release) for instructions on verifying
