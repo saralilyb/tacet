@@ -1,35 +1,52 @@
 package sh.slb.tacet
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class SilentAudioService : Service() {
 
 	companion object {
-		const val ACTION_STOP = "sh.slb.tacet.STOP"
-		const val CHANNEL_ID = "silent_audio"
-		const val NOTIFICATION_ID = 1
+		private const val CHANNEL_ID = "silent_audio"
+		private const val NOTIFICATION_ID = 1
 
-		@Volatile
-		var isRunning = false
-			private set
+		private val playing = MutableStateFlow(false)
+		val running = playing.asStateFlow()
+
+		fun start(context: Context) {
+			try {
+				context.startForegroundService(Intent(context, SilentAudioService::class.java))
+			} catch (e: IllegalStateException) {
+				if (Build.VERSION.SDK_INT < 31 || e !is ForegroundServiceStartNotAllowedException) {
+					throw e
+				}
+				Log.w("Tacet", "Android blocked background playback")
+			}
+		}
+
+		fun stop(context: Context): Boolean =
+			context.stopService(Intent(context, SilentAudioService::class.java))
 	}
 
 	private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
-	private var audioTrack: AudioTrack? = null
 
 	override fun onBind(intent: Intent?): IBinder? = null
 
@@ -39,26 +56,19 @@ class SilentAudioService : Service() {
 	}
 
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-		if (intent?.action == ACTION_STOP) {
-			stopSelf()
-			return START_NOT_STICKY
-		}
-
+		if (running.value) return START_NOT_STICKY
 		startForeground(NOTIFICATION_ID, buildNotification())
-		isRunning = true
+		playing.value = true
+		TacetWidget.refresh(this)
 		startSilentPlayback()
 
 		return START_NOT_STICKY
 	}
 
 	override fun onDestroy() {
-		isRunning = false
 		serviceScope.cancel()
-		audioTrack?.let {
-			it.stop()
-			it.release()
-		}
-		audioTrack = null
+		playing.value = false
+		TacetWidget.refresh(this)
 		super.onDestroy()
 	}
 
@@ -89,12 +99,17 @@ class SilentAudioService : Service() {
 				.setTransferMode(AudioTrack.MODE_STREAM)
 				.build()
 
-			audioTrack = track
-			track.play()
-
-			val silence = ByteArray(bufferSize)
-			while (isRunning) {
-				track.write(silence, 0, silence.size)
+			try {
+				track.play()
+				val silence = ByteArray(bufferSize)
+				while (isActive) {
+					if (track.write(silence, 0, silence.size) < 0) {
+						stopSelf()
+						break
+					}
+				}
+			} finally {
+				track.release()
 			}
 		}
 	}
@@ -110,16 +125,6 @@ class SilentAudioService : Service() {
 	}
 
 	private fun buildNotification(): Notification {
-		val stopIntent = Intent(this, SilentAudioService::class.java).apply {
-			action = ACTION_STOP
-		}
-		val stopPending = PendingIntent.getService(
-			this,
-			0,
-			stopIntent,
-			PendingIntent.FLAG_IMMUTABLE,
-		)
-
 		return Notification.Builder(this, CHANNEL_ID)
 			.setContentTitle(getString(R.string.notification_title))
 			.setContentText(getString(R.string.notification_text))
@@ -129,7 +134,7 @@ class SilentAudioService : Service() {
 				Notification.Action.Builder(
 					null,
 					getString(R.string.action_stop),
-					stopPending,
+					TacetWidget.stopAction(this),
 				).build()
 			)
 			.build()

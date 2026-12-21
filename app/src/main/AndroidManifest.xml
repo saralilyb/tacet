@@ -5,6 +5,9 @@
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+	<uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
 	<application
 		android:icon="@mipmap/ic_launcher"
@@ -24,6 +27,26 @@
 			android:name=".SilentAudioService"
 			android:exported="false"
 			android:foregroundServiceType="mediaPlayback" />
+
+		<receiver
+			android:name=".TacetWidget"
+			android:exported="false">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data
+				android:name="android.appwidget.provider"
+				android:resource="@xml/tacet_widget_info" />
+		</receiver>
+
+		<!-- The Bluetooth stack sends this protected broadcast from its own UID. -->
+		<receiver
+			android:name=".HeadphoneReceiver"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+			</intent-filter>
+		</receiver>
 
 		<receiver
 			android:name=".BootReceiver"
